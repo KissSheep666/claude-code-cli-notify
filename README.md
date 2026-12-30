@@ -13,7 +13,7 @@ Zero dependencies beyond Windows itself: Windows PowerShell 5.1 and the built-in
 - Native Windows toast on two hook events:
   - `Stop` — Claude finished its turn
   - `Notification` — Claude is waiting for permission (`等待授权 - ...`) or for input (`等待输入 - ...`)
-- Toast title: `Claude Code - <session title>` (`aiTitle` read from the session transcript), so several open windows are easy to tell apart
+- Toast title: `Claude Code - <session title>` — the custom title set with `/rename` (`customTitle`) if there is one, otherwise the auto-generated `aiTitle`, both read from the session transcript — so several open windows are easy to tell apart
 - Toast body: the first ~120 characters of the last assistant message; non-ASCII text (Chinese etc.) is decoded as UTF-8, no mojibake
 - Click-to-focus through a `ccfocus://` URL protocol:
   - looks for a visible top-level window whose title contains the session title, preferring real terminal windows (`CASCADIA_HOSTING_WINDOW_CLASS`, `ConsoleWindowClass`, `mintty`)
@@ -31,7 +31,7 @@ Stop / Notification hook (Claude Code)
 stop-notify.ps1        saves %TEMP%\cc-stop-<guid>.json, spawns a hidden worker, exits 0
         v
 toast-worker.ps1
-  |- reads the last "ai-title" record from the transcript  -> session title
+  |- reads the last "custom-title" record from the transcript (or "ai-title" if never renamed) -> session title
   |- finds the terminal HWND by window title (EnumWindows + GetWindowText/GetClassName)
   |- shows a WinRT toast whose launch URI is  ccfocus://focus?hwnd=<HWND>
         v  (user clicks the toast)

@@ -32,16 +32,23 @@ if ($j) {
     if ($j.notification_type) { $ntype = [string]$j.notification_type }
 }
 
-# session title from transcript (last ai-title record)
+# session title from transcript: a user /rename wins (custom-title), else the auto ai-title
 $title = ''
 if ($tp -and (Test-Path -LiteralPath $tp)) {
     try {
         $tail = Get-Content -LiteralPath $tp -Tail 800 -Encoding UTF8 -ErrorAction SilentlyContinue
+        $aiTitle = ''; $customTitle = ''
         for ($i = $tail.Count - 1; $i -ge 0; $i--) {
             $line = $tail[$i]
-            if ($line -notmatch '"ai-title"') { continue }
-            try { $o = $line | ConvertFrom-Json; if ($o.aiTitle) { $title = [string]$o.aiTitle; break } } catch {}
+            if ($line -notmatch '"ai-title"' -and $line -notmatch '"custom-title"') { continue }
+            try {
+                $o = $line | ConvertFrom-Json
+                if (-not $customTitle -and $o.customTitle) { $customTitle = [string]$o.customTitle }
+                if (-not $aiTitle -and $o.aiTitle) { $aiTitle = [string]$o.aiTitle }
+                if ($aiTitle -and $customTitle) { break }
+            } catch {}
         }
+        if ($customTitle) { $title = $customTitle } else { $title = $aiTitle }
     } catch {}
 }
 $dirName = ''

@@ -13,7 +13,7 @@
 - 两个 hook 事件触发原生 Windows 通知：
   - `Stop` — 一轮对话结束
   - `Notification` — Claude 正在等授权（正文前缀 `等待授权 - ...`）或等输入（`等待输入 - ...`）
-- 通知标题：`Claude Code - <会话标题>`（从 transcript 里读 `aiTitle`），多个窗口容易区分
+- 通知标题：`Claude Code - <会话标题>`（优先用 `/rename` 设置的自定义标题 `customTitle`，没有则用自动生成的 `aiTitle`，都从 transcript 里读），多个窗口容易区分
 - 通知正文：最后一条回复的前 120 个字；中文等非 ASCII 文本按 UTF-8 解码，不乱码
 - 通过 `ccfocus://` 协议实现点击聚焦：
   - 在可见顶层窗口里找标题包含会话名的窗口，优先匹配终端窗口（`CASCADIA_HOSTING_WINDOW_CLASS`、`ConsoleWindowClass`、`mintty`）
@@ -31,7 +31,7 @@ Stop / Notification hook（Claude Code）
 stop-notify.ps1        把 %TEMP%\cc-stop-<guid>.json 落盘，拉起隐藏 worker，退出 0
         v
 toast-worker.ps1
-  |- 从 transcript 读最后一条 "ai-title" 记录  -> 会话标题
+  |- 从 transcript 读最后一条 "custom-title" 记录（没改过名则用 "ai-title"） -> 会话标题
   |- 按窗口标题找终端 HWND（EnumWindows + GetWindowText/GetClassName）
   |- 显示 WinRT toast，点击后 launch = ccfocus://focus?hwnd=<HWND>
         v  （用户点击通知）
